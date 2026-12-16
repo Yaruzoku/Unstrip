@@ -10,9 +10,8 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.item.AxeItem;
+import net.minecraft.tags.ItemTags;
 
 public class UnstripClient implements ClientModInitializer {
 
@@ -25,7 +24,7 @@ public class UnstripClient implements ClientModInitializer {
 			KeyMappingHelper.registerKeyMapping(
 					new KeyMapping(
 							"key.unstrip.toggle",
-							InputConstants.Type.KEYSYM,
+							InputConstants.Type.KEYBOARD,
 							InputConstants.KEY_Y,
 							CATEGORY
 					)
@@ -53,8 +52,8 @@ public class UnstripClient implements ClientModInitializer {
 				}
 			}
 		});
-
-		// Prevent accidental log stripping.
+		
+		// Prevent axe interactions with blocks.
 		UseBlockCallback.EVENT.register(
 				(player, level, hand, hitResult) -> {
 
@@ -64,13 +63,9 @@ public class UnstripClient implements ClientModInitializer {
 
 					var stack = player.getItemInHand(hand);
 
-					boolean isAxe = stack.getItem() instanceof AxeItem;
+					boolean isAxe = stack.is(ItemTags.AXES);
 
-					boolean isLog = level.getBlockState(
-							hitResult.getBlockPos()
-					).is(BlockTags.LOGS);
-
-					if (isAxe && isLog) {
+					if (isAxe) {
 						return InteractionResult.FAIL;
 					}
 
